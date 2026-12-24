@@ -10,7 +10,7 @@
 |---|---|---|---|
 | landing | `landing_to_bronze.py` | Завантажує CSV з FTP у оригінальному форматі, потім читає його Spark і пише Parquet | `data/landing/*.csv`, `data/bronze/<name>` |
 | bronze → silver | `bronze_to_silver.py` | Чистить усі текстові колонки через `clean_text` (UDF), видаляє дублікати | `data/silver/<name>` |
-| silver → gold | `silver_to_gold.py` | Об'єднує обидві таблиці за `athlete_id`, рахує середні зріст і вагу | `data/gold/athlete_avg_stats` |
+| silver → gold | `silver_to_gold.py` | Об'єднує обидві таблиці за `athlete_id`, рахує середні зріст і вагу, додає `timestamp` | `data/gold/avg_stats` |
 | оркестрація | `project_solution.py` | Airflow DAG `oleksandr_popov_final_project_part2`: три `SparkSubmitOperator` у послідовності | — |
 
 Логіка gold така сама, як у Частині 1. Код скопійовано, а не імпортовано, щоб частини були незалежними.
@@ -49,7 +49,7 @@
 JAVA_HOME=/Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home .venv/bin/python -m pytest -q
 ```
 
-Очікуваний результат: `5 passed`.
+Очікуваний результат: `6 passed`.
 
 ## Локальний запуск джобів
 
@@ -127,14 +127,18 @@ AIRFLOW_CONN_SPARK-DEFAULT: "spark://local?deploy-mode=client"
 
 ## Скріншоти
 
-Знімки виводу з локального прогону (папка `screenshots/`):
+Знімки з локального прогону (папка `screenshots/`):
 
 | Файл | Що показує |
 |---|---|
-| `screenshots/01_pytest.png` | Результат тестів: 5 passed |
-| `screenshots/02_airflow_dag_run.png` | Запуск DAG: усі три задачі `SUCCESS`, `DagRun Finished` зі станом `success` |
-| `screenshots/03_data_layers.png` | Схеми і зразки даних: bronze, silver, gold |
+| `screenshots/01_pytest.png` | Результат тестів: 6 passed (текстовий знімок виводу pytest) |
+| `screenshots/02_landing_to_bronze.png` | Лог задачі `landing_to_bronze` в Airflow: `df.show()` таблиці `athlete_bio` з часом запуску |
+| `screenshots/03_bronze_to_silver.png` | Лог задачі `bronze_to_silver` в Airflow: `df.show()` таблиці після очищення, з часом запуску |
+| `screenshots/04_silver_to_gold.png` | Лог задачі `silver_to_gold` в Airflow: `df.show()` gold-таблиці з колонкою `timestamp`, `gold: 10887 groups` |
+| `screenshots/05_dag_graph.png` | Граф DAG `oleksandr_popov_final_project_part2`: три задачі `SparkSubmitOperator`, усі `success` |
 
 ![Тести](screenshots/01_pytest.png)
-![Запуск DAG](screenshots/02_airflow_dag_run.png)
-![Шари даних](screenshots/03_data_layers.png)
+![Landing → bronze](screenshots/02_landing_to_bronze.png)
+![Bronze → silver](screenshots/03_bronze_to_silver.png)
+![Silver → gold](screenshots/04_silver_to_gold.png)
+![Граф DAG](screenshots/05_dag_graph.png)

@@ -74,3 +74,12 @@ def test_build_gold_joins_and_aggregates(spark):
     assert got[("Swimming", "Gold", "M", "USA")] == (180.0, 80.0, 1)
     assert got[("Swimming", "No medal", "M", "USA")] == (200.0, 100.0, 1)
     assert len(got) == 2  # athlete 3 has null height and is filtered out
+
+
+def test_build_gold_adds_timestamp(spark):
+    bio = spark.createDataFrame([(1, "M", 180.0, 80.0)], "athlete_id int, sex string, height double, weight double")
+    results = spark.createDataFrame([("1", "Swimming", "Gold", "USA")],
+                                    "athlete_id string, sport string, medal string, country_noc string")
+    gold = build_gold(bio, results)
+    assert "timestamp" in gold.columns
+    assert gold.collect()[0].timestamp is not None

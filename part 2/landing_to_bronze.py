@@ -32,10 +32,13 @@ def main() -> None:
     spark.sparkContext.setLogLevel("WARN")
 
     for name in TABLES:
+        # Етап 1: завантаження CSV з FTP у оригінальному форматі.
         csv_path = LANDING_DIR / f"{name}.csv"
         download_data(name, csv_path)
 
+        # Етап 1: читаємо CSV Spark і записуємо Parquet у bronze/{table}.
         df = spark.read.csv(str(csv_path), header=True, inferSchema=True)
+        df.show()  # фінальний DataFrame на екран (для логів Airflow)
         print(f"{name}: {df.count()} rows, {len(df.columns)} columns")
         df.write.mode("overwrite").parquet(str(BRONZE_DIR / name))
 

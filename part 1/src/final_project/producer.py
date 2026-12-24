@@ -45,6 +45,7 @@ def main() -> None:
         **config.kafka_security(),
     )
 
+    # Етап 3 (підготовка даних для локального запуску): публікація рядків з MySQL у Kafka-топік.
     sent = 0
     for row in cursor:
         producer.send(config.TOPIC_RESULTS, value=row)

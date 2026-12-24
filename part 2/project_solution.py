@@ -18,6 +18,7 @@ dag = DAG(
     tags=["final-project", "data-lake"],
 )
 
+# Крок 1: landing -> bronze.
 landing_to_bronze = SparkSubmitOperator(
     application=str(DAGS_DIR / "landing_to_bronze.py"),
     task_id="landing_to_bronze",
@@ -26,6 +27,7 @@ landing_to_bronze = SparkSubmitOperator(
     dag=dag,
 )
 
+# Крок 2: bronze -> silver.
 bronze_to_silver = SparkSubmitOperator(
     application=str(DAGS_DIR / "bronze_to_silver.py"),
     task_id="bronze_to_silver",
@@ -34,6 +36,7 @@ bronze_to_silver = SparkSubmitOperator(
     dag=dag,
 )
 
+# Крок 3: silver -> gold.
 silver_to_gold = SparkSubmitOperator(
     application=str(DAGS_DIR / "silver_to_gold.py"),
     task_id="silver_to_gold",
@@ -42,4 +45,5 @@ silver_to_gold = SparkSubmitOperator(
     dag=dag,
 )
 
+# Порядок виконання: 1 -> 2 -> 3.
 landing_to_bronze >> bronze_to_silver >> silver_to_gold

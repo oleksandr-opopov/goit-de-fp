@@ -24,7 +24,8 @@ def to_double(col):
 
 
 def build_gold(bio_df: DataFrame, results_df: DataFrame) -> DataFrame:
-    """Join bio з результатами за athlete_id і середні зріст та вага за sport, medal, sex, country_noc."""
+    """Етапи 4 і 5: join bio з результатами за athlete_id і середні зріст та вага за sport, medal, sex, country_noc."""
+    # Етап 2 (очищення вимірів): зріст і вага як числа, некоректні значення відсіюються.
     bio = (
         bio_df.select(
             F.col("athlete_id").cast(LongType()),
@@ -42,6 +43,8 @@ def build_gold(bio_df: DataFrame, results_df: DataFrame) -> DataFrame:
         F.col("medal"),
         F.col("country_noc"),
     )
+    # Етап 4: join за athlete_id.
+    # Етап 5: середні зріст і вага за sport, medal, sex, country_noc і timestamp часу виконання.
     return (
         results.join(bio, "athlete_id", "inner")
         .withColumn("medal", F.coalesce(F.col("medal"), F.lit("No medal")))
@@ -51,6 +54,7 @@ def build_gold(bio_df: DataFrame, results_df: DataFrame) -> DataFrame:
             F.avg("weight").alias("avg_weight"),
             F.count("*").alias("athletes"),
         )
+        .withColumn("timestamp", F.current_timestamp())
     )
 
 
@@ -58,11 +62,16 @@ def main() -> None:
     spark = SparkSession.builder.appName("silver-to-gold").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
 
+    # Етап 3: читаємо дві silver-таблиці.
     bio = spark.read.parquet(str(SILVER_DIR / "athlete_bio"))
     results = spark.read.parquet(str(SILVER_DIR / "athlete_event_results"))
+
     gold = build_gold(bio, results)
+    gold.show(truncate=False)  # фінальний DataFrame на екран (для логів Airflow); без скорочення, щоб було видно timestamp
     print(f"gold: {gold.count()} groups")
-    gold.write.mode("overwrite").parquet(str(GOLD_DIR / "athlete_avg_stats"))
+
+    # Етап 6: запис у gold/avg_stats.
+    gold.write.mode("overwrite").parquet(str(GOLD_DIR / "avg_stats"))
 
     spark.stop()
 

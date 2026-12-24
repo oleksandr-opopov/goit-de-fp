@@ -39,9 +39,13 @@ def main() -> None:
     spark.sparkContext.setLogLevel("WARN")
 
     for name in TABLES:
+        # Етап 2 (крок bronze → silver): читаємо bronze.
         bronze = spark.read.parquet(str(BRONZE_DIR / name))
+        # Етап 2: чистка всіх текстових колонок і дедублікація рядків.
         silver = clean_text_columns(bronze).dropDuplicates()
+        silver.show()  # фінальний DataFrame на екран (для логів Airflow)
         print(f"{name}: bronze {bronze.count()} rows -> silver {silver.count()} rows")
+        # Етап 2: запис у silver/{table}.
         silver.write.mode("overwrite").parquet(str(SILVER_DIR / name))
 
     spark.stop()

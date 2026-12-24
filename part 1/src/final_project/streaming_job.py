@@ -22,6 +22,7 @@ RESULTS_SCHEMA = StructType(
 
 def read_bio(spark: SparkSession) -> DataFrame:
     """Статичні фізичні дані спортсменів з MySQL, відфільтровані одразу при зчитуванні."""
+    # Етап 1: зчитуємо таблицю athlete_bio з MySQL через Spark JDBC.
     raw = (
         spark.read.format("jdbc")
         .option("url", config.mysql_jdbc_url())
@@ -35,6 +36,7 @@ def read_bio(spark: SparkSession) -> DataFrame:
     typed = raw.withColumn("height", F.col("height").cast(DoubleType())).withColumn(
         "weight", F.col("weight").cast(DoubleType())
     )
+    # Етап 2: відфільтровуємо порожні або нечислові зріст і вагу.
     return filter_bio(typed)
 
 
@@ -59,6 +61,7 @@ def _kafka_options() -> dict:
 
 def read_results(spark: SparkSession) -> DataFrame:
     """Потокові результати змагань з Kafka, розібрані з JSON."""
+    # Етап 3: читаємо athlete_event_results з Kafka і розбираємо JSON у колонки.
     return (
         spark.readStream.format("kafka")
         .options(**_kafka_options(), subscribe=config.TOPIC_RESULTS, startingOffsets="earliest")
@@ -74,9 +77,11 @@ def write_batch(batch_df: DataFrame, batch_id: int) -> None:
     if batch_df.isEmpty():
         return
 
+    # Етап 6а): запис у вихідний Kafka-топік.
     kafka_df = batch_df.select(F.to_json(F.struct(*batch_df.columns)).alias("value"))
     kafka_df.write.format("kafka").options(**_kafka_options(), topic=config.TOPIC_OUTPUT).save()
 
+    # Етап 6б): запис у базу даних MySQL.
     batch_df.write.format("jdbc").mode("append").options(
         url=config.mysql_jdbc_url(),
         driver="com.mysql.cj.jdbc.Driver",
@@ -91,9 +96,12 @@ def main() -> None:
     spark = SparkSession.builder.appName("final-project-streaming").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
 
-    bio_df = read_bio(spark)
-    results_df = read_results(spark)
+    bio_df = read_bio(spark)  # етапи 1–2
+    results_df = read_results(spark)  # етап 3
+    # Етап 4: join за athlete_id. Етап 5: середні зріст і вага з timestamp.
     aggregated = aggregate(enrich(results_df, bio_df))
+
+    # Етап 6: потік у foreachBatch (6а — Kafka, 6б — база даних).
 
     query = (
         aggregated.writeStream.foreachBatch(write_batch)

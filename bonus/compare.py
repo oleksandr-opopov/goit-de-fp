@@ -25,7 +25,7 @@ import duckdb
 BONUS_DIR = Path(__file__).resolve().parent
 PART2_DIR = BONUS_DIR.parent / "part 2"
 PART2_SILVER = PART2_DIR / "data" / "silver"
-PART2_GOLD = PART2_DIR / "data" / "gold" / "athlete_avg_stats"
+PART2_GOLD = PART2_DIR / "data" / "gold" / "avg_stats"
 WAREHOUSE = BONUS_DIR / "data" / "warehouse.duckdb"
 EXPORT = BONUS_DIR / "data" / "export" / "athlete_avg_stats.parquet"
 RESULTS_DIR = BONUS_DIR / "results"
