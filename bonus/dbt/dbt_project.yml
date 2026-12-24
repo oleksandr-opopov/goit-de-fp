@@ -1,0 +1,22 @@
+name: athlete_lake
+version: "1.0.0"
+config-version: 2
+
+profile: athlete_lake
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  athlete_lake:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+      # Gold-таблиця також експортується у Parquet для споживачів (BI, інші сервіси).
+      +post-hook: "COPY (SELECT * FROM {{ this }}) TO '{{ env_var('EXPORT_DIR', '../data/export') }}/{{ this.identifier }}.parquet' (FORMAT parquet)"

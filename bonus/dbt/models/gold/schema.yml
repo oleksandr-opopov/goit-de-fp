@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: athlete_avg_stats
+    description: Середні зріст і вага спортсменів, згруповані за видом спорту, медаллю, статтю і країною.
+    columns:
+      - name: athletes
+        data_tests:
+          - not_null
+      - name: avg_height
+        data_tests:
+          - not_null
+      - name: avg_weight
+        data_tests:
+          - not_null

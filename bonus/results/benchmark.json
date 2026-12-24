@@ -1,0 +1,121 @@
+{
+  "runs": 3,
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "java_home": "/Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home",
+  "part2": {
+    "steps": {
+      "part2_landing_to_bronze": {
+        "median_wall_s": 22.786456583009567,
+        "min_wall_s": 19.571798708988354,
+        "max_wall_s": 32.41464783399715,
+        "median_peak_rss_mb": 851.484375
+      },
+      "part2_bronze_to_silver": {
+        "median_wall_s": 15.573812708986225,
+        "min_wall_s": 15.061593999998877,
+        "max_wall_s": 15.640311750001274,
+        "median_peak_rss_mb": 1415.390625
+      },
+      "part2_silver_to_gold": {
+        "median_wall_s": 9.625538457999937,
+        "min_wall_s": 9.528559750004206,
+        "max_wall_s": 12.69107320799958,
+        "median_peak_rss_mb": 1181.5
+      }
+    },
+    "pipeline_median_wall_s": 51.05134249999537,
+    "raw_runs": [
+      {
+        "part2_landing_to_bronze": {
+          "wall_s": 32.41464783399715,
+          "peak_rss_mb": 842.890625
+        },
+        "part2_bronze_to_silver": {
+          "wall_s": 15.640311750001274,
+          "peak_rss_mb": 1378.84375
+        },
+        "part2_silver_to_gold": {
+          "wall_s": 9.625538457999937,
+          "peak_rss_mb": 1118.046875
+        }
+      },
+      {
+        "part2_landing_to_bronze": {
+          "wall_s": 22.786456583009567,
+          "peak_rss_mb": 857.375
+        },
+        "part2_bronze_to_silver": {
+          "wall_s": 15.573812708986225,
+          "peak_rss_mb": 1432.71875
+        },
+        "part2_silver_to_gold": {
+          "wall_s": 12.69107320799958,
+          "peak_rss_mb": 1206.859375
+        }
+      },
+      {
+        "part2_landing_to_bronze": {
+          "wall_s": 19.571798708988354,
+          "peak_rss_mb": 851.484375
+        },
+        "part2_bronze_to_silver": {
+          "wall_s": 15.061593999998877,
+          "peak_rss_mb": 1415.390625
+        },
+        "part2_silver_to_gold": {
+          "wall_s": 9.528559750004206,
+          "peak_rss_mb": 1181.5
+        }
+      }
+    ]
+  },
+  "bonus": {
+    "steps": {
+      "bonus_ingest": {
+        "median_wall_s": 8.767159915994853,
+        "min_wall_s": 8.695880834013224,
+        "max_wall_s": 14.437493834004272,
+        "median_peak_rss_mb": 382.015625
+      },
+      "bonus_dbt_run": {
+        "median_wall_s": 3.349044332979247,
+        "min_wall_s": 3.256459458003519,
+        "max_wall_s": 5.180250166973565,
+        "median_peak_rss_mb": 450.25
+      }
+    },
+    "pipeline_median_wall_s": 13.876131000986788,
+    "raw_runs": [
+      {
+        "bonus_ingest": {
+          "wall_s": 8.695880834013224,
+          "peak_rss_mb": 382.015625
+        },
+        "bonus_dbt_run": {
+          "wall_s": 5.180250166973565,
+          "peak_rss_mb": 457.8125
+        }
+      },
+      {
+        "bonus_ingest": {
+          "wall_s": 14.437493834004272,
+          "peak_rss_mb": 379.859375
+        },
+        "bonus_dbt_run": {
+          "wall_s": 3.256459458003519,
+          "peak_rss_mb": 438.671875
+        }
+      },
+      {
+        "bonus_ingest": {
+          "wall_s": 8.767159915994853,
+          "peak_rss_mb": 386.453125
+        },
+        "bonus_dbt_run": {
+          "wall_s": 3.349044332979247,
+          "peak_rss_mb": 450.25
+        }
+      }
+    ]
+  }
+}

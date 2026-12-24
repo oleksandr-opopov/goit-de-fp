@@ -1,0 +1,19 @@
+# Назва проєкту задана явно: з папки bonus Compose не може створити ASCII-назву.
+name: athlete-lake
+
+services:
+  airflow:
+    build: .
+    ports:
+      - "8080:8080"
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      PROJECT_DIR: /opt/airflow
+      WAREHOUSE_PATH: /opt/airflow/data/warehouse.duckdb
+      EXPORT_DIR: /opt/airflow/data/export
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./ingest:/opt/airflow/ingest:ro
+      - ./dbt:/opt/airflow/dbt
+      - ./data:/opt/airflow/data

@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Сирі дані з CSV. Усі колонки VARCHAR, кожне завантаження має _loaded_at.
+    schema: bronze
+    tables:
+      - name: athlete_bio
+      - name: athlete_event_results

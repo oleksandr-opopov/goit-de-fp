@@ -1,0 +1,8 @@
+athlete_lake:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Шлях до файлу DuckDB. За замовчуванням відносно папки dbt/ (тобто bonus/data/warehouse.duckdb).
+      path: "{{ env_var('WAREHOUSE_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4

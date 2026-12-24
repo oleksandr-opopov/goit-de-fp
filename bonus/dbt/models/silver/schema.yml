@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: athlete_bio
+    description: Біографії спортсменів після типізації. Один рядок на athlete_id.
+    columns:
+      - name: athlete_id
+        description: Ідентифікатор спортсмена.
+        data_tests:
+          - not_null
+          - unique
+      - name: sex
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female']
+              config:
+                severity: warn
+      - name: is_valid_measurements
+        data_tests:
+          - not_null
+
+  - name: athlete_event_results
+    description: Результати змагань після очищення та дедублікації.
+    columns:
+      - name: athlete_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('athlete_bio')
+                field: athlete_id
+              config:
+                # У джерелі є результати без біографії (7 рядків); join у gold їх відсіює.
+                severity: warn
